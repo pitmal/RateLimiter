@@ -1,33 +1,32 @@
-from typing import List, Dict
-from LimiterFactory import LimiterFactory
+from typing import Dict, List
+
 from Limiter import Limiter
+from LimiterFactory import LimiterFactory
 
 
 class RateLimiter:
-    def __init__(self, configs:List[dict], default_config:dict | None = None):
+    def __init__(self, configs: List[dict], default_config: dict | None = None):
         if default_config is None:
             default_config = {
-                "algorithm" : "TokenBucket",
-                "algoConfig" : {
-                    "capacity": 10,
-                    "refillRatePerSecond": 1
-                }
+                "algorithm": "TokenBucket",
+                "algoConfig": {"capacity": 10, "refillRatePerSecond": 1},
             }
         factory = LimiterFactory()
-        self._limiters: Dict[str, Limiter]= {}
+        self._limiters: Dict[str, Limiter] = {}
         for config in configs:
             endpoint = config["endpoint"]
             if endpoint is None:
                 continue
             limiter = factory.create(config)
-            self._limiters[endpoint]=limiter
-        
+            self._limiters[endpoint] = limiter
+
         self._default_limiter = factory.create(default_config)
 
-    def allow(self, client_id:str, endpoint:str):
+    def allow(self, client_id: str, endpoint: str):
         limiter = self._limiters.get(endpoint, self._default_limiter)
         return limiter.allow(client_id)
-    
+
+
 if __name__ == "__main__":
     rate_limiter = RateLimiter(
         configs=[
@@ -46,7 +45,7 @@ if __name__ == "__main__":
                     "maxRequest": 3,
                     "windowsMs": 3000,
                 },
-            }
+            },
         ]
     )
 
@@ -62,6 +61,3 @@ if __name__ == "__main__":
             endpoint="/login",
         )
         print(f"[LOGIN] Request {i + 1}: {allowed_login}")
-
-
-  
